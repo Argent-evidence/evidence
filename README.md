@@ -10,6 +10,7 @@ Every UI picture in the game as WebP, plus the pictures and data sorted by ID th
 | `motive/` | 74 | Motive ID, large card art |
 | `monster/` | 114 | monster ID |
 | `element/` | 7 | `fire` `ice` `thunder` `gravity` `radiation` `burst` `corrosion` |
+| `board/` | 9 | the wall behind the character board, made from the game's clue board |
 | `ui/` | 16,839 | the path inside the game, full size |
 
 Useful places in `ui/Common/Atlas/Icon/`: `Character/` (elements, attributes, skills, cards), `Enemy/`, `Item_L/`, `Item_Furniture/`, `Item_Food/`, `Navigation/`, `BigMap/`, `Title/`, `Achievement/`.
@@ -22,6 +23,7 @@ Useful places in `ui/Common/Atlas/Icon/`: `Character/` (elements, attributes, sk
 | `gear.json` | slot, set, level and stats of every piece, set and stat names, Motive identities |
 | `catalog.json` | Thai and English names, categories and stack limits |
 | `manifest.json` | game version, content hashes and the list of pictures still missing |
+| `art.json` | where each half body picture sits inside the full body picture, for the zoom between pages |
 | `overrides.json` | written by hand, always wins |
 
 **These files update themselves.** A daily job reads [alt3ri/SilverPalace_Data](https://github.com/alt3ri/SilverPalace_Data) and rebuilds them when it has a newer version than the site. An older version never replaces a newer one, and nothing is written if a character, piece of gear or most names would disappear.
