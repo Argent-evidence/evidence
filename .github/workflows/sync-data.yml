@@ -1,0 +1,43 @@
+name: Update game data
+
+# Checks once a day for newer game tables. Nothing is written when the source is older, broken or missing something.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [overrides.json, 'scripts/**', 'tests/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-data
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The pictures are only needed as a list of names, which the tree has without downloading them.
+          filter: blob:none
+          sparse-checkout: |
+            /*.json
+            /scripts/
+            /tests/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test tests/*.test.mjs
+      - run: node scripts/sync-data.mjs
+      - run: node --test tests/*.test.mjs
+      - name: Commit the new data
+        run: |
+          if git diff --quiet -- '*.json'; then echo "No new data."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update game data to $(node -p "require('./manifest.json').game.version")"
+          git push
