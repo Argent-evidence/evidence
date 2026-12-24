@@ -34,6 +34,8 @@ A recommended build is chosen one field at a time: `overrides.json` first, then 
 { "builds": { "1001": { "suit": 13, "record": 9, "motive": 12051001 } } }
 ```
 
+`newer` in the same file holds rows from a client that is ahead of the tables, such as a new character's identity and Motive. They only fill gaps, and the tables win once they have the row.
+
 To use tables extracted from your own client before the daily job has them:
 
 ```bash

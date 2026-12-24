@@ -162,6 +162,26 @@ export function applyOverrides(characters, catalog, overrides) {
   };
 }
 
+/**
+ * Fills gaps with overrides.json newer: rows read from a client that is ahead of these tables.
+ * A value from the tables always wins, so an entry here goes quiet by itself later.
+ */
+export function withNewer({ gear, characters, catalog }, { newer } = {}) {
+  const motives = newer?.motives ?? {};
+  return {
+    gear: { ...gear, motives: sorted(Object.entries({ ...motives, ...gear.motives })) },
+    characters: Object.fromEntries(
+      Object.entries(characters).map(([id, entry]) => {
+        const extra = newer?.characters?.[id];
+        if (!extra) return [id, entry];
+        return [id, { ...entry, identity: entry.identity ?? extra.identity, talents: Object.keys(entry.talents ?? {}).length ? entry.talents : extra.talents }];
+      }),
+    ),
+    // Still not enabled: the PS cannot hand out what its own tables do not have.
+    catalog: catalog.map((item) => (item.type === 'UNKNOWN' && item.id in motives ? { ...item, type: 'motive', stackable: false, maxStack: null } : item)),
+  };
+}
+
 /** Entries the tables no longer list are kept: they come from newer clients the site already shows. */
 export function buildCatalog(tables, texts, previous, overrides) {
   const old = new Map((previous?.items ?? []).map((item) => [`${kindOf(item.type)}:${item.id}`, item]));

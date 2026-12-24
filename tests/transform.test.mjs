@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyOverrides, bestPiece, buildCatalog, buildCharacters, buildGear, compareVersions, nameOf, pickBuild, problemsOf } from '../scripts/transform.mjs';
+import { applyOverrides, bestPiece, buildCatalog, buildCharacters, buildGear, compareVersions, nameOf, pickBuild, problemsOf, withNewer } from '../scripts/transform.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'));
 
@@ -91,6 +91,16 @@ test('data that lost something is refused', () => {
   assert.deepEqual(problemsOf(next, null), []);
   assert.match(problemsOf(next, { characters: { 9999: {} } })[0], /9999/);
   assert.match(problemsOf({ ...next, catalog: [{ name: null }] }, null)[0], /have a name/);
+});
+
+test('rows from a newer client fill gaps, and the tables win once they have them', () => {
+  const newer = { motives: { 7: 2, 8: 2 }, characters: { 1508: { identity: 2, talents: { 1: 9 } } } };
+  const item = { id: 7, type: 'UNKNOWN', name: { en: 'x' }, stackable: true, maxStack: 999, enabled: false };
+  const filled = withNewer({ gear: { motives: { 8: 3 } }, characters: { 1508: { identity: null, talents: {} } }, catalog: [item] }, { newer });
+  assert.deepEqual(filled.gear.motives, { 7: 2, 8: 3 });
+  assert.deepEqual(filled.characters[1508], { identity: 2, talents: { 1: 9 } });
+  assert.deepEqual(filled.catalog[0], { ...item, type: 'motive', stackable: false, maxStack: null });
+  assert.equal(withNewer({ gear: { motives: {} }, characters: { 1508: { identity: 4, talents: { 1: 3 } } }, catalog: [] }, { newer }).characters[1508].identity, 4);
 });
 
 test('the files in this repository agree with each other', () => {

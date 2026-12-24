@@ -1,8 +1,49 @@
 {
   "//": "Written by hand and always wins over the game tables. Edit and push, the site follows within a day",
   "names": {
-    "1501": { "en": "Cinderella", "th": "Cinderella" },
-    "15011": { "en": "Cinderella", "th": "Cinderella" }
+    "1501": {
+      "en": "Cinderella",
+      "th": "Cinderella"
+    },
+    "15011": {
+      "en": "Cinderella",
+      "th": "Cinderella"
+    }
   },
-  "builds": {}
+  "builds": {
+    "1508": {
+      "motive": 12054002
+    }
+  },
+  "newer": {
+    "//": "Rows a newer client (1.0.67.8) has before the tables used here. They only fill gaps, so the tables win once they catch up",
+    "motives": {
+      "12044004": 4,
+      "12054002": 2
+    },
+    "characters": {
+      "1508": {
+        "identity": 2,
+        "talents": {
+          "1": 9,
+          "2": 9,
+          "3": 9,
+          "4": 9,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1
+        }
+      }
+    }
+  }
 }

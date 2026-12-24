@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { applyOverrides, buildCatalog, buildCharacters, buildGear, compareVersions, problemsOf, TABLES } from './transform.mjs';
+import { applyOverrides, buildCatalog, buildCharacters, buildGear, compareVersions, problemsOf, TABLES, withNewer } from './transform.mjs';
 
 const SOURCE = 'https://raw.githubusercontent.com/alt3ri/SilverPalace_Data/main';
 const ROOT = resolve(import.meta.dirname, '..');
@@ -62,6 +62,7 @@ if (args.tables || compareVersions(version, current) > 0) {
   version = current;
   next = { gear: previous.gear, ...applyOverrides(previous.characters, previous.catalog.items, overrides) };
 }
+next = withNewer(next, overrides);
 const problems = problemsOf(next, previous);
 if (problems.length) {
   console.error(`Not written:\n- ${problems.join('\n- ')}`);
