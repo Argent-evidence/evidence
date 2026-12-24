@@ -4,7 +4,7 @@
 export const TABLES = [
   'c_characterclienttable', 'c_charactermotiveguidetable', 'c_equipmentautoweartable', 'c_equipmentsuittable',
   'c_itemuitable', 'c_monsterinfotable', 'c_outsideattributedisplaytable', 'p_affinitymotive', 'p_charactertable', 'p_itemtable',
-  'p_itemtypetable', 'p_mainequipmentrefinetable', 'p_mainequipmenttable', 'p_motivetable', 'p_subequipmentattrgrouptable',
+  'p_itemtypetable', 'p_mainequipmentrefinetable', 'p_mainequipmenttable', 'p_motiverefinetemplatetable', 'p_motivetable', 'p_subequipmentattrgrouptable',
   'p_subequipmentattrscaletable', 'p_subequipmenttable', 'p_talentnodetable', 'p_talentskillcontenttable', 'p_talenttemplatetable',
 ];
 
@@ -76,6 +76,9 @@ export function buildGear(tables, texts, previous) {
     items.push([row.ID, { slot: row.Slot, setId: row.SuitID, level: row.EquipmentLevel, rare, main, sub: subStats(group) }]);
   }
   const refineScale = {};
+  const steps = new Map();
+  for (const row of tables.p_motiverefinetemplatetable) steps.set(row.TemplateID, Math.max(steps.get(row.TemplateID) ?? 0, row.RefineLevel));
+  const top = Math.max(0, ...steps.values());
   for (const row of tables.p_mainequipmentrefinetable) (refineScale[row.RefineID] ??= [])[row.SubAttributeLevel ?? 0] = row.SubAttributeScale;
   return {
     items: sorted(items),
@@ -87,6 +90,8 @@ export function buildGear(tables, texts, previous) {
       }),
     ),
     motives: sorted(tables.p_motivetable.map((row) => [row.ID, row.Identity])),
+    // Only the Motives that stop before the usual highest refinement.
+    motiveRefine: sorted(tables.p_motivetable.flatMap((row) => (steps.has(row.RefineTemplateID) && steps.get(row.RefineTemplateID) < top ? [[row.ID, steps.get(row.RefineTemplateID)]] : []))),
     refineScale,
   };
 }
@@ -169,7 +174,11 @@ export function applyOverrides(characters, catalog, overrides) {
 export function withNewer({ gear, characters, catalog }, { newer } = {}) {
   const motives = newer?.motives ?? {};
   return {
-    gear: { ...gear, motives: sorted(Object.entries({ ...motives, ...gear.motives })) },
+    gear: {
+      ...gear,
+      motives: sorted(Object.entries({ ...motives, ...gear.motives })),
+      motiveRefine: sorted(Object.entries({ ...newer?.motiveRefine, ...gear.motiveRefine })),
+    },
     characters: Object.fromEntries(
       Object.entries(characters).map(([id, entry]) => {
         const extra = newer?.characters?.[id];

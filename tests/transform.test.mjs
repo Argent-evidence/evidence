@@ -21,7 +21,8 @@ const tables = {
   p_mainequipmentrefinetable: [{ RefineID: 3, SubAttributeLevel: 0, SubAttributeScale: 10000 }, { RefineID: 3, SubAttributeLevel: 1, SubAttributeScale: 12500 }],
   c_equipmentsuittable: [{ ID: 14, Name: 80 }],
   c_outsideattributedisplaytable: [{ Attribute: 'ATK_Multi', Name: 81 }, { Attribute: 'X' }],
-  p_motivetable: [{ ID: 500, Identity: 3 }, { ID: 501, Identity: 1 }],
+  p_motivetable: [{ ID: 500, Identity: 3, RefineTemplateID: 1 }, { ID: 501, Identity: 1, RefineTemplateID: 999 }],
+  p_motiverefinetemplatetable: [{ TemplateID: 1, RefineLevel: 1 }, { TemplateID: 1, RefineLevel: 5 }, { TemplateID: 999, RefineLevel: 1 }],
   p_charactertable: [{ ID: 101, Element_Type: 1 }, { ID: 1501, Element_Type: 1, Identity_Type: 3 }, { ID: 1001, Element_Type: 4, Identity_Type: 1 }],
   p_talenttemplatetable: [{ CharacterID: 1501, TemplateID: 1 }],
   p_talentnodetable: [{ TemplateID: 1, NodeID: 1 }, { TemplateID: 1, NodeID: 5 }],
@@ -52,6 +53,12 @@ test('the set comes from SuitID, and stats are scaled like in the game', () => {
   assert.equal(gear.items[72500019].setId, 19);
   assert.equal(bestPiece(gear, 5, 19), 72805195);
   assert.deepEqual(gear.refineScale, { 3: [10000, 12500] });
+});
+
+test('only Motives that cannot be refined all the way have a limit', () => {
+  const gear = buildGear(tables, texts, null);
+  assert.deepEqual(gear.motiveRefine, { 501: 1 });
+  assert.deepEqual(withNewer({ gear, characters: {}, catalog: [] }, { newer: { motiveRefine: { 7: 1 } } }).gear.motiveRefine, { 7: 1, 501: 1 });
 });
 
 test('a build uses the first choices of the game, and a Motive only for its identity', () => {

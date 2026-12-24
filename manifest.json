@@ -3,11 +3,11 @@
     "version": "1.0.1.16",
     "source": "local client"
   },
-  "updatedAt": "2026-12-24T04:36:28.194Z",
+  "updatedAt": "2026-12-24T05:02:38.628Z",
   "files": {
     "catalog.json": "ae9d36e91cba",
     "characters.json": "0721f647bf82",
-    "gear.json": "4c52fc969617"
+    "gear.json": "61371d95dee5"
   },
   "counts": {
     "characters": 22,
